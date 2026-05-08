@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.dev
+.env.staging
+.env.prod
+.env.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+.idea/
+apps/api/prisma/migrations/migration_lock.toml

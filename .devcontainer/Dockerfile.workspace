@@ -1,0 +1,16 @@
+FROM node:20-bookworm
+
+# System deps: git (already), postgres client, ripgrep for nice search
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client \
+    ripgrep \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# Claude Code CLI + Prisma CLI as global tools
+RUN npm install -g @anthropic-ai/claude-code prisma
+
+WORKDIR /workspace
+
+# Run as the node user (UID 1000) so file permissions match host
+USER node

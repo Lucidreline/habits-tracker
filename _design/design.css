@@ -1,0 +1,128 @@
+/* Habits — Design system tokens
+   Dark-mode-only personal habit tracker. Mobile-first.
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces — warm dark grey, not pure black */
+  --bg:        #161617;
+  --bg-2:      #1B1B1D;   /* page tinted band */
+  --card:      #1F1F21;
+  --card-2:    #26262A;   /* nested surface */
+  --input:     #2A2A2D;
+  --raised:    #323236;
+  --hairline:  rgba(255,255,255,0.06);
+  --hairline-2:rgba(255,255,255,0.10);
+
+  /* Text */
+  --fg:        #ECECEE;
+  --fg-2:      #B4B4B8;
+  --fg-3:      #8A8A8E;
+  --fg-4:      #5E5E62;
+
+  /* Accent — soft cerulean */
+  --accent:        oklch(0.72 0.13 235);
+  --accent-soft:   oklch(0.72 0.13 235 / 0.16);
+  --accent-line:   oklch(0.72 0.13 235 / 0.32);
+
+  /* Semantic */
+  --good:          oklch(0.72 0.13 155);
+  --good-soft:     oklch(0.72 0.13 155 / 0.18);
+  --bad:           oklch(0.68 0.16 25);
+  --bad-soft:      oklch(0.68 0.16 25 / 0.18);
+
+  /* 12 curated tag colors — same L=0.72, C=0.10, varying hue.
+     Avoids orange entirely (skips 30-80°). */
+  --tag-rose:      oklch(0.72 0.10 12);
+  --tag-pink:      oklch(0.72 0.10 350);
+  --tag-magenta:   oklch(0.72 0.10 320);
+  --tag-violet:    oklch(0.72 0.10 295);
+  --tag-indigo:    oklch(0.72 0.10 270);
+  --tag-blue:      oklch(0.72 0.10 250);
+  --tag-sky:       oklch(0.72 0.10 225);
+  --tag-cyan:      oklch(0.72 0.10 200);
+  --tag-teal:      oklch(0.72 0.10 175);
+  --tag-green:     oklch(0.72 0.10 145);
+  --tag-lime:      oklch(0.72 0.10 110);
+  --tag-olive:     oklch(0.72 0.10 90);
+
+  /* Radii */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+
+  /* Type */
+  --font: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+::selection { background: var(--accent-soft); }
+
+.tabnum { font-variant-numeric: tabular-nums; }
+
+/* ───────────── App-scoped resets to live inside the iOS frame ───────────── */
+.habits-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  overflow: hidden;
+  position: relative;
+}
+
+.habits-app .scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.habits-app .scroll::-webkit-scrollbar { width: 0; display: none; }
+.habits-app .scroll { scrollbar-width: none; }
+
+/* sheet/modal animations */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slide-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}

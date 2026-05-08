@@ -1,0 +1,28 @@
+services:
+  api:
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - api-node-modules:/app/node_modules
+      - api-app-node-modules:/app/apps/api/node_modules
+    command: npm --workspace apps/api run dev
+    ports:
+      - "${API_PORT}:${API_PORT}"
+
+  web:
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - web-node-modules:/app/node_modules
+      - web-app-node-modules:/app/apps/web/node_modules
+    command: npm --workspace apps/web run dev -- --host 0.0.0.0
+    ports:
+      - "${WEB_PORT}:${WEB_PORT}"
+
+volumes:
+  api-node-modules:
+  api-app-node-modules:
+  web-node-modules:
+  web-app-node-modules:

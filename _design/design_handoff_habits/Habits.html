@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Habits — Personal Tracker</title>
+<link rel="stylesheet" href="design.css"/>
+<style>
+  /* page-shell only — the app itself styles its own surfaces */
+  body { background: #f0eee9; }
+  /* Make text inside iOS frames look right despite the frame's
+     -apple-system font-family default. */
+  .habits-app, .habits-app * { font-family: var(--font); }
+
+  /* Arboard inner — sit flush with the iOS device shadow. */
+  .ab-shell {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Canvas-tag callouts */
+  .ab-note {
+    position: absolute; top: 8px; left: 14px;
+    font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase;
+    color: rgba(60,50,40,0.55); font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Data first (plain JS) -->
+<script src="data.js"></script>
+
+<!-- Components / screens (Babel) -->
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="icons.jsx"></script>
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="contribution.jsx"></script>
+<script type="text/babel" src="screen-main.jsx"></script>
+<script type="text/babel" src="screen-detail.jsx"></script>
+<script type="text/babel" src="screen-modal.jsx"></script>
+<script type="text/babel" src="screen-analytics.jsx"></script>
+<script type="text/babel" src="screen-settings.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+  // Each artboard hosts its own interactive HabitApp at a different deep-link.
+  // Phones are 388×812 — a comfortable iPhone 14 size that scrolls naturally
+  // inside its frame.
+  function Phone({ children }) {
+    return (
+      <div style={{
+        width: 388, height: 812, borderRadius: 44, overflow: 'hidden',
+        position: 'relative', background: 'var(--bg)',
+        boxShadow: '0 0 0 9px #0b0b0c, 0 0 0 10px #2a2a2c',
+        margin: '6px',
+      }}>
+        {/* Dynamic island */}
+        <div style={{
+          position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)',
+          width: 116, height: 32, borderRadius: 22, background: '#000', zIndex: 100,
+        }}/>
+        {/* status bar */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, zIndex: 90,
+          height: 50, padding: '14px 28px 0',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
+          color: '#fff', fontSize: 15, fontWeight: 600, letterSpacing: -0.2,
+          pointerEvents: 'none',
+        }}>
+          <div>9:41</div>
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginTop: 2 }}>
+            {/* signal bars */}
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="0.6" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="0.6" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.6" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="0.6" fill="#fff"/></svg>
+            {/* battery */}
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3.2" stroke="#fff" strokeOpacity="0.4" fill="none"/><rect x="2" y="2" width="19" height="8" rx="1.8" fill="#fff"/><path d="M23.5 4v4c.7-.2 1.2-1 1.2-2s-.5-1.8-1.2-2z" fill="#fff" fillOpacity="0.4"/></svg>
+          </div>
+        </div>
+        {/* content area — leave space for status bar (50) and home indicator (28) */}
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, paddingTop: 50 }}>
+            {children}
+          </div>
+        </div>
+        {/* home indicator */}
+        <div style={{
+          position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)',
+          width: 130, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.55)', zIndex: 100,
+        }}/>
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <DesignCanvas>
+        <DCSection id="overview" title="Habits — personal tracker"
+          subtitle="Dark-mode-only · mobile-first · interactive · drag any card to focus">
+          <DCArtboard id="main" label="01 · Today" width={400} height={824}>
+            <div className="ab-shell"><Phone><HabitApp initialTab="today"/></Phone></div>
+          </DCArtboard>
+
+          <DCArtboard id="detail" label="02 · Habit detail" width={400} height={824}>
+            <div className="ab-shell"><Phone><HabitApp initialTab="today" initialDetail="h-read"/></Phone></div>
+          </DCArtboard>
+
+          <DCArtboard id="modal" label="03 · Add habit (sheet)" width={400} height={824}>
+            <div className="ab-shell"><Phone><HabitApp initialTab="today" initialModal={{ mode: 'add' }}/></Phone></div>
+          </DCArtboard>
+
+          <DCArtboard id="analytics" label="04 · Analytics" width={400} height={824}>
+            <div className="ab-shell"><Phone><HabitApp initialTab="analytics"/></Phone></div>
+          </DCArtboard>
+
+          <DCArtboard id="settings" label="05 · Settings" width={400} height={824}>
+            <div className="ab-shell"><Phone><HabitApp initialTab="settings"/></Phone></div>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="system" title="System"
+          subtitle="Tag palette and color tokens reused across the app">
+          <DCArtboard id="tags" label="Curated tag palette" width={520} height={300}>
+            <PaletteCard/>
+          </DCArtboard>
+          <DCArtboard id="surfaces" label="Surfaces & semantics" width={520} height={300}>
+            <SurfacesCard/>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+    );
+  }
+
+  function PaletteCard() {
+    const palette = window.HABITS_DATA.PALETTE;
+    return (
+      <div style={{ background: 'var(--bg)', height: '100%', padding: 24, color: 'var(--fg)', fontFamily: 'var(--font)' }}>
+        <div style={{ fontSize: 11.5, color: 'var(--fg-3)', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600 }}>Tag palette · 12</div>
+        <div style={{ fontSize: 14, color: 'var(--fg-2)', marginTop: 4, marginBottom: 18 }}>
+          oklch(0.72 0.10 H) · same lightness & chroma, hue varies. No orange.
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 10 }}>
+          {palette.map(p => (
+            <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ height: 56, borderRadius: 10, background: p.color, border: '1px solid var(--hairline)' }}/>
+              <div style={{ fontSize: 11.5, color: 'var(--fg-2)', fontFamily: 'var(--mono)' }}>{p.id}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function SurfacesCard() {
+    const tones = [
+      ['#161617', 'bg', 'page'],
+      ['#1F1F21', 'card', 'card'],
+      ['#26262A', 'card-2', 'nested'],
+      ['#2A2A2D', 'input', 'input'],
+      ['#323236', 'raised', 'raised'],
+    ];
+    const semantics = [
+      ['oklch(0.72 0.13 235)', 'accent', 'cerulean'],
+      ['oklch(0.72 0.13 155)', 'good', 'success'],
+      ['oklch(0.68 0.16 25)',  'bad',  'slip'],
+    ];
+    return (
+      <div style={{ background: 'var(--bg)', height: '100%', padding: 24, color: 'var(--fg)', fontFamily: 'var(--font)' }}>
+        <div style={{ fontSize: 11.5, color: 'var(--fg-3)', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600, marginBottom: 12 }}>Surfaces</div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {tones.map(([c, n, l]) => (
+            <div key={n} style={{ flex: 1 }}>
+              <div style={{ height: 60, borderRadius: 10, background: c, border: '1px solid var(--hairline)' }}/>
+              <div style={{ fontSize: 11.5, color: 'var(--fg-2)', marginTop: 6, fontFamily: 'var(--mono)' }}>{n}</div>
+              <div style={{ fontSize: 10, color: 'var(--fg-4)' }}>{l}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ fontSize: 11.5, color: 'var(--fg-3)', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600, marginBottom: 12, marginTop: 22 }}>Semantic</div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {semantics.map(([c, n, l]) => (
+            <div key={n} style={{ flex: 1 }}>
+              <div style={{ height: 60, borderRadius: 10, background: c }}/>
+              <div style={{ fontSize: 11.5, color: 'var(--fg-2)', marginTop: 6, fontFamily: 'var(--mono)' }}>{n}</div>
+              <div style={{ fontSize: 10, color: 'var(--fg-4)' }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

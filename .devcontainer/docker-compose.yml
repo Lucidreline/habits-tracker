@@ -1,0 +1,22 @@
+include:
+  - ../compose.yml
+  - ../compose.dev.yml
+
+services:
+  workspace:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile.workspace
+    volumes:
+      - ..:/workspace:cached
+      - workspace-claude:/home/node/.claude
+    command: sleep infinity
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      TZ: ${TZ}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  workspace-claude:
