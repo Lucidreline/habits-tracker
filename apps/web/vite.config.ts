@@ -9,7 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://api:3000',
+        target: process.env.VITE_API_URL ?? 'http://localhost:3000',
         changeOrigin: true,
       },
     },

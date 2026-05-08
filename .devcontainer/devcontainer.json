@@ -1,6 +1,6 @@
 {
   "name": "habits-tracker dev",
-  "dockerComposeFile": ["../compose.yml", "../compose.dev.yml", "docker-compose.yml"],
+  "dockerComposeFile": "docker-compose.yml",
   "service": "workspace",
   "workspaceFolder": "/workspace",
   "remoteUser": "node",
