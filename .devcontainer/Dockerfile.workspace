@@ -10,6 +10,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Claude Code CLI + Prisma CLI as global tools
 RUN npm install -g @anthropic-ai/claude-code prisma
 
+# Pre-create .claude dir as node:node so the named volume mounts with
+# correct ownership — without this, Docker creates the volume as root
+# and the node user can't write credentials after login.
+RUN mkdir -p /home/node/.claude && chown -R node:node /home/node/.claude
+
 WORKDIR /workspace
 
 # Run as the node user (UID 1000) so file permissions match host
