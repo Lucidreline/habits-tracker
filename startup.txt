@@ -1,0 +1,87 @@
+HOW THE DEV ENVIRONMENT WORKS
+==============================
+
+There are two separate layers:
+
+1. The devcontainer (.devcontainer/docker-compose.yml) — managed by VS Code.
+   Starts two containers: db (Postgres) and workspace (the Linux environment
+   you type in). This is what "Reopen in Container" launches.
+
+2. The dev servers (API + web) — these are NOT auto-started. You run them
+   manually inside the workspace terminal each session.
+
+
+STARTING FROM SCRATCH (FIRST TIME)
+====================================
+
+Prereqs on your machine: Docker Desktop, VS Code, the "Dev Containers" extension.
+
+  1. Open the project folder in VS Code.
+
+  2. Press Cmd+Shift+P → "Dev Containers: Reopen in Container"
+     VS Code builds the workspace image, starts db + workspace containers,
+     runs npm install. Takes a few minutes first time; subsequent opens are fast.
+
+  3. Once the terminal opens inside the container, apply the DB schema:
+       cd /workspace/apps/api
+       npx prisma db push
+
+  4. (Optional) Seed with sample habits:
+       npx tsx prisma/seed.ts
+
+  5. Open two terminals (the + button in VS Code's terminal panel):
+
+       Terminal 1 – API:
+         cd /workspace && npm run dev:api
+
+       Terminal 2 – Web:
+         cd /workspace && npm run dev:web
+
+  6. Open http://localhost:5173 in your browser.
+     API health check: http://localhost:3000/api/health
+
+
+AFTER RESTARTING YOUR COMPUTER
+================================
+
+Docker Desktop restarts automatically (if you have that enabled) but the
+containers don't — they need VS Code to bring them back up.
+
+  1. Open the project folder in VS Code.
+
+  2. Cmd+Shift+P → "Dev Containers: Reopen in Container"
+     Fast this time (image already built, db volume already has your data).
+
+  3. Start the servers again (same two terminals as above):
+       Terminal 1:  cd /workspace && npm run dev:api
+       Terminal 2:  cd /workspace && npm run dev:web
+
+  4. Open http://localhost:5173 — your data is all still there.
+
+You do NOT need to re-run prisma db push or the seed after a restart. The
+Postgres data lives in a named Docker volume (db-data) that survives restarts.
+
+
+QUICK REFERENCE
+================
+
+  First time ever:
+    Reopen in Container → prisma db push → seed.ts (optional) → start both servers
+
+  After computer restart:
+    Reopen in Container → start both servers
+
+  Container already running (no restart):
+    Just start both servers in two terminals
+
+  Schema changed (Prisma):
+    cd /workspace/apps/api && npx prisma db push
+
+  Want fresh sample data:
+    cd /workspace/apps/api && npx tsx prisma/seed.ts
+
+
+The database is always running once the devcontainer is up — it's a container
+itself. The only thing you manually start each session are the two dev servers:
+  - API on port 3000
+  - Web on port 5173

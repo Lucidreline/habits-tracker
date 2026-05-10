@@ -1,0 +1,82 @@
+HOW TO DEPLOY TO PRODUCTION
+=============================
+
+WHAT YOU NEED
+--------------
+- A Linux VM (any cloud provider, or a machine on your home network)
+- Docker + Docker Compose installed on it
+- The repo copied to it (via git clone, scp, or rsync)
+
+
+ONE-TIME SETUP ON THE SERVER
+------------------------------
+
+1. Create your .env.prod file (never commit this):
+
+     cp .env.dev.example .env.prod
+
+   Then edit .env.prod with real values:
+
+     POSTGRES_USER=habits
+     POSTGRES_PASSWORD=some_strong_password
+     POSTGRES_DB=habits
+     DATABASE_URL=postgresql://habits:some_strong_password@db:5432/habits
+     TZ=America/Los_Angeles
+     HTTP_PORT=80
+
+2. Build and start everything:
+
+     docker compose -f compose.prod.yml --env-file .env.prod up --build -d
+
+   This builds the API and web images, starts Postgres, runs
+   prisma migrate deploy automatically on API startup, and puts
+   nginx on port 80. One command does everything.
+
+3. Seed initial data (optional, first time only):
+
+     docker compose -f compose.prod.yml --env-file .env.prod exec api npx tsx prisma/seed.ts
+
+
+WHAT'S RUNNING AFTER THAT
+---------------------------
+
+  Browser → :80 → nginx → /api/* → api:3000 (Express)
+                         → /*    → web:80  (nginx serving React)
+                  db:5432 (Postgres, not exposed outside Docker network)
+
+
+ONGOING OPERATIONS
+-------------------
+
+  Deploy a code update:
+    docker compose -f compose.prod.yml --env-file .env.prod up --build -d
+
+  View logs:
+    docker compose -f compose.prod.yml logs -f api
+
+  Stop everything:
+    docker compose -f compose.prod.yml down
+
+  Run a manual backup:
+    POSTGRES_PASSWORD=... POSTGRES_HOST=localhost bash scripts/backup.sh
+
+
+OPTIONAL EXTRAS
+----------------
+
+  Tailscale
+    Install on the VM and your devices. The app is reachable at the VM's
+    Tailscale IP without opening any public ports to the internet.
+
+  Friendly hostname
+    Add the Tailscale IP to your /etc/hosts or use Tailscale MagicDNS so
+    you can visit http://habits/ instead of a raw IP address.
+
+  Auto-backups
+    Add a cron job on the server to back up nightly at 2am:
+      0 2 * * * /path/to/scripts/backup.sh
+
+  Gitea + CI runner
+    Self-hosted git with an Actions runner so git push triggers an
+    automatic redeploy. (The two remaining unchecked items in v4 of
+    ROADMAP.md.)

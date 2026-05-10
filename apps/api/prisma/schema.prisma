@@ -55,6 +55,17 @@ model Habit {
   favorite  Boolean @default(false)
   sortOrder Int     @default(0)
 
+  // v3: streak strictness
+  strictMode Boolean @default(false)
+
+  // v3: decay (BREAK habits only) — targetCount decays to decayEndTarget over decayWeeks weeks
+  decayEnabled   Boolean @default(false)
+  decayEndTarget Int     @default(0)
+  decayWeeks     Int?
+
+  // v5: daily reminder time in HH:MM format (America/Los_Angeles)
+  reminderTime   String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
