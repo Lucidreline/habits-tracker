@@ -16,6 +16,7 @@ export function PageHeader({ title, large, back, actions }: Props) {
       backdropFilter: 'blur(18px) saturate(140%)',
       WebkitBackdropFilter: 'blur(18px) saturate(140%)',
       borderBottom: '1px solid var(--hairline)',
+      paddingTop: 'env(safe-area-inset-top)',
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', gap: 8,

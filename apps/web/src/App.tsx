@@ -31,7 +31,9 @@ export default function App() {
           flexShrink: 0, borderTop: '1px solid var(--hairline)',
           background: 'color-mix(in oklab, var(--bg) 94%, transparent)',
           backdropFilter: 'blur(18px) saturate(140%)',
-          paddingBottom: 8,
+          paddingBottom: 'calc(8px + env(safe-area-inset-bottom))',
+          paddingLeft: 'env(safe-area-inset-left)',
+          paddingRight: 'env(safe-area-inset-right)',
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-around', padding: '8px 8px 4px' }}>
             {TABS.map(({ to, label, icon: Icon }) => (
